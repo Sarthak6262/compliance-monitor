@@ -1,0 +1,797 @@
+{
+  "info": {
+    "name": "Enterprise Employee Document & Compliance Automation System",
+    "_postman_id": "c1f7b029-7c85-489e-8c8f-e14b2d4f8e5b",
+    "description": "Production REST API collection for Stage 1 Backend - Employee Records, Document Verification, Compliance Engine, Automated Reminders, and HR Dashboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login (Admin / HR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"AdminPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"hr_specialist\",\n  \"email\": \"specialist@enterprise.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"HR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Health & System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Employee Management",
+      "item": [
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"EMP10045\",\n  \"employee_name\": \"Rahul Sharma\",\n  \"email\": \"rahul.sharma@enterprise.com\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Senior Backend Engineer\",\n  \"joining_date\": \"2025-01-15\",\n  \"employment_status\": \"ACTIVE\",\n  \"location\": \"Bangalore\",\n  \"manager\": \"Anita Roy\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees"]
+            }
+          }
+        },
+        {
+          "name": "List All Employees (Search & Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/employees?department=Engineering&status=ACTIVE&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees"],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Engineering"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/employees/EMP10045?include_documents=true",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "EMP10045"],
+              "query": [
+                {
+                  "key": "include_documents",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Lead Backend Architect\",\n  \"location\": \"Bangalore (Hybrid)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees/EMP10045",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "EMP10045"]
+            }
+          }
+        },
+        {
+          "name": "Deactivate Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/employees/EMP10045",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "EMP10045"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Document Master",
+      "item": [
+        {
+          "name": "List Document Types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/document-types",
+              "host": ["{{base_url}}"],
+              "path": ["api", "document-types"]
+            }
+          }
+        },
+        {
+          "name": "Create Document Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_name\": \"Health Insurance Declaration\",\n  \"mandatory\": true,\n  \"validity_period\": 365,\n  \"applicable_to\": \"ALL\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/document-types",
+              "host": ["{{base_url}}"],
+              "path": ["api", "document-types"]
+            }
+          }
+        },
+        {
+          "name": "Get Document Type by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/document-types/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "document-types", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Document Type",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"validity_period\": 730,\n  \"mandatory\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/document-types/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "document-types", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Document Submission",
+      "item": [
+        {
+          "name": "Submit Employee Document (Multipart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "document_type_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "expiry_date",
+                  "value": "2027-12-31",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees/EMP10045/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "EMP10045", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Submitted Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/employees/EMP10045/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "EMP10045", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Get Document Details & History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documents/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "1"]
+            }
+          }
+        },
+        {
+          "name": "Download Document File",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documents/1/download",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "1", "download"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Verification Workflow",
+      "item": [
+        {
+          "name": "List Pending Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documents/pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Start Document Review",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documents/1/review",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "1", "review"]
+            }
+          }
+        },
+        {
+          "name": "Approve Document (Verify)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comments\": \"Verified against Government database successfully.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/1/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Reject Document",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Document image is blurred; corners are clipped.\",\n  \"comments\": \"Please re-upload a clear high-resolution scanned copy.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/1/reject",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "1", "reject"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Compliance Engine",
+      "item": [
+        {
+          "name": "Get Compliance Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Compliance Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/employee/EMP10045",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "employee", "EMP10045"]
+            }
+          }
+        },
+        {
+          "name": "Get Expired Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/expired",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "expired"]
+            }
+          }
+        },
+        {
+          "name": "Get Expiring Documents (<30 Days)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/expiring?window_days=30",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "expiring"],
+              "query": [
+                {
+                  "key": "window_days",
+                  "value": "30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Missing Mandatory Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/missing?department=Engineering",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "missing"],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Engineering"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Trigger Batch Compliance Recalculation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/compliance/recalculate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "compliance", "recalculate"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Dashboard & Reports",
+      "item": [
+        {
+          "name": "Get Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "overview"]
+            }
+          }
+        },
+        {
+          "name": "Get Department Compliance Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/departments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "departments"]
+            }
+          }
+        },
+        {
+          "name": "Get Executive Compliance Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/report",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "report"]
+            }
+          }
+        },
+        {
+          "name": "Export Compliance CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/export-csv",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "export-csv"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Notifications & Reminders",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?status=UNREAD&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "UNREAD"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Notification",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "1"]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/1/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "1", "read"]
+            }
+          }
+        },
+        {
+          "name": "Trigger Automated Reminders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/generate-reminders",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "generate-reminders"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
