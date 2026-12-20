@@ -148,6 +148,10 @@ def submit_employee_document(emp_id):
     if err:
         return error_response(message=err, error_code="DOCUMENT_SUBMISSION_FAILED", status_code=400)
 
+    # Trigger real-time compliance recalculation for immediate score visibility
+    from app.services.compliance_service import ComplianceService
+    ComplianceService.calculate_employee_compliance(emp_id)
+
     return success_response(
         data=doc.to_dict(),
         message="Document uploaded and submitted for review successfully.",

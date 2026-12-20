@@ -75,7 +75,7 @@ export const DocumentTypeModal: React.FC<DocumentTypeModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? `Edit Document Type (${initialData?.document_name})` : 'New Master Document Requirement'}
+      title={isEditing ? `Edit Document Type (${initialData?.document_name})` : 'New Document Requirement'}
       description="Define mandatory or optional compliance document criteria for personnel onboarding."
       maxWidth="md"
     >

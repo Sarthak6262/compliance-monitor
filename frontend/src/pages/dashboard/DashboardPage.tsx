@@ -20,6 +20,7 @@ import { DashboardOverview, DepartmentMetric } from '../../types/dashboard.types
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { CardSkeleton } from '../../components/common/LoadingSkeleton';
+import { AuthorWatermark } from '../../components/common/AuthorWatermark';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import {
@@ -427,6 +428,11 @@ export const DashboardPage: React.FC = () => {
             </Button>
           </Link>
         </div>
+      </div>
+
+      {/* Author Credit Watermark */}
+      <div className="pt-2 flex justify-end">
+        <AuthorWatermark />
       </div>
     </div>
   );

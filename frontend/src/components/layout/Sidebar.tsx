@@ -121,12 +121,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <ShieldCheck className="w-5 h-5 text-samsung-blue" />
             </div>
             {!collapsed && (
-              <div className="truncate">
-                <span className="block text-sm font-extrabold tracking-tight text-black">
-                  COMPLIANCE<span className="text-samsung-blue">.AI</span>
+              <div className="truncate flex flex-col justify-center">
+                <span className="block text-sm font-extrabold tracking-tight text-black leading-tight">
+                  Compliance
                 </span>
-                <span className="block text-[10px] uppercase font-bold text-neutral-400 tracking-wider">
-                  Enterprise HR
+                <span className="block text-xs font-bold text-samsung-blue tracking-wide mt-0.5">
+                  Monitor
                 </span>
               </div>
             )}

@@ -141,6 +141,18 @@ Document Status:
 
         data = []
         for r in records:
+            # Determine Action Required based on compliance state
+            if (r.missing_docs_count or 0) > 0:
+                action_required = f"Submit {r.missing_docs_count} missing mandatory document(s)"
+            elif (r.expired_docs_count or 0) > 0:
+                action_required = f"Renew {r.expired_docs_count} expired document(s)"
+            elif (r.expiring_docs_count or 0) > 0:
+                action_required = f"Renew {r.expiring_docs_count} document(s) expiring within 30 days"
+            elif r.compliance_score is not None and r.compliance_score < 100.0:
+                action_required = "Await HR verification of submitted documents"
+            else:
+                action_required = "None - Fully Compliant"
+
             data.append({
                 "Employee ID": r.employee_id,
                 "Name": r.employee_name,
@@ -153,6 +165,7 @@ Document Status:
                 "Missing Documents": r.missing_docs_count or 0,
                 "Expired Documents": r.expired_docs_count or 0,
                 "Expiring Soon Documents": r.expiring_docs_count or 0,
+                "Action Required": action_required,
                 "Last Evaluated": r.last_calculated_at.isoformat() if r.last_calculated_at else None
             })
 

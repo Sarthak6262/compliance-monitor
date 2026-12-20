@@ -24,7 +24,7 @@ export const DocumentMasterPage: React.FC = () => {
       const data = await documentService.getDocumentTypes(undefined, isMandatory, searchQuery || undefined);
       setTypes(data);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to load master document types.');
+      toast.error(err.message || 'Failed to load document types.');
     } finally {
       setLoading(false);
     }
@@ -125,7 +125,7 @@ export const DocumentMasterPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
-            Document Master Registry
+            Document Types Registry
           </h2>
           <p className="text-xs text-neutral-500 font-semibold tracking-wide uppercase mt-1">
             Configure Organizational Mandatory & Optional Document Policies

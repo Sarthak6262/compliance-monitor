@@ -1,37 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Sliders,
-  Activity,
-  LogOut,
-  CheckCircle2
-} from 'lucide-react';
+import React from 'react';
+import { Sliders, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
-import { apiClient } from '../../services/api.client';
-import { toast } from 'sonner';
 
 export const SettingsPage: React.FC = () => {
   const { user, logout } = useAuth();
-
-  const [healthStatus, setHealthStatus] = useState<any>(null);
-  const [testingHealth, setTestingHealth] = useState(false);
-
-  const checkHealth = async () => {
-    try {
-      setTestingHealth(true);
-      const res = await apiClient.get('/health');
-      setHealthStatus(res.data.data);
-      toast.success('System is operational and responsive.');
-    } catch (err: any) {
-      toast.error('Health check failed: ' + (err.message || 'Server error'));
-    } finally {
-      setTestingHealth(false);
-    }
-  };
-
-  useEffect(() => {
-    checkHealth();
-  }, []);
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
@@ -67,7 +40,7 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-gray-100 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-100 text-xs">
           <div>
             <p className="font-semibold text-samsung-grey">Username</p>
             <p className="font-mono font-bold text-samsung-black mt-1">@{user?.username}</p>
@@ -77,10 +50,6 @@ export const SettingsPage: React.FC = () => {
             <p className="font-bold text-samsung-black mt-1">
               {user?.role === 'ADMIN' ? 'Full Administrator Access' : 'HR Officer Operations'}
             </p>
-          </div>
-          <div>
-            <p className="font-semibold text-samsung-grey">Session Token</p>
-            <p className="font-mono text-emerald-600 font-bold mt-1">Active (JWT Bearer)</p>
           </div>
         </div>
       </div>
@@ -138,56 +107,6 @@ export const SettingsPage: React.FC = () => {
             <p className="text-xs text-samsung-grey">
               Documents submitted without review for &gt; 7 days are flagged overdue.
             </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Backend & Environment Health */}
-      <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-extrabold text-lg text-samsung-black">
-              Backend Service Diagnostics
-            </h3>
-            <p className="text-xs text-samsung-grey mt-0.5">
-              Live communication with Flask REST API service
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={checkHealth}
-            isLoading={testingHealth}
-            className="rounded-full text-xs"
-          >
-            <Activity className="w-3.5 h-3.5 mr-1" />
-            Check Health
-          </Button>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3 font-mono text-xs">
-          <div className="flex justify-between items-center">
-            <span className="text-samsung-grey">Service Name:</span>
-            <span className="font-bold text-samsung-black">
-              {healthStatus?.service || 'Enterprise Compliance Automation'}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-samsung-grey">Health Status:</span>
-            <span className="font-bold text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {healthStatus?.status || 'HEALTHY'}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-samsung-grey">Environment:</span>
-            <span className="font-bold text-samsung-black">
-              {healthStatus?.environment || 'development'}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-samsung-grey">Max Upload Limit:</span>
-            <span className="font-bold text-samsung-black">16 MB (PDF, JPG, PNG)</span>
           </div>
         </div>
       </div>

@@ -242,6 +242,18 @@ class DocumentService:
         return [d.to_dict() for d in docs], None
 
     @staticmethod
+    def get_all_documents(status=None, employee_id=None, document_type_id=None, query=None, active_only=True):
+        """Retrieve all active documents with optional status, employee, or text search."""
+        docs = DocumentRepository.get_all_documents(
+            status=status,
+            employee_id=employee_id,
+            document_type_id=document_type_id,
+            query=query,
+            active_only=active_only
+        )
+        return [d.to_dict() for d in docs]
+
+    @staticmethod
     def get_document_details(document_id):
         """Retrieve full document details with verification history."""
         doc = DocumentRepository.get_by_id(document_id)

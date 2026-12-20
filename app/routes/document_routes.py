@@ -82,6 +82,29 @@ def update_document_type(doc_type_id):
 # EMPLOYEE DOCUMENTS ROUTES (/api/documents)
 # =============================================================================
 
+@document_bp.route("", methods=["GET"])
+@token_required
+def list_documents():
+    """Retrieve all employee documents with optional status, employee_id, and search query filters."""
+    status = request.args.get("status")
+    emp_id = request.args.get("employee_id")
+    doc_type_id = request.args.get("document_type_id")
+    query = request.args.get("query")
+
+    actor = getattr(request, "current_user", None)
+    if actor and actor.role == "EMPLOYEE":
+        # Strict isolation: Employees can only view their own documents
+        emp_id = actor.username
+
+    docs = DocumentService.get_all_documents(
+        status=status,
+        employee_id=emp_id,
+        document_type_id=doc_type_id,
+        query=query
+    )
+    return success_response(data=docs, message=f"Retrieved {len(docs)} documents.")
+
+
 @document_bp.route("/<int:doc_id>", methods=["GET"])
 @token_required
 def get_document_details(doc_id):
@@ -120,11 +143,23 @@ def update_document_metadata(doc_id):
 @token_required
 def download_document(doc_id):
     """Securely stream/download document file without revealing server paths."""
+    doc = DocumentRepository.get_by_id(doc_id)
+    if not doc:
+        return error_response(f"Document with ID {doc_id} not found.", "DOCUMENT_NOT_FOUND", status_code=404)
+
+    # Security check: If authenticated user has role 'EMPLOYEE', they must be the owner of the document
+    actor = getattr(request, "current_user", None)
+    if actor and actor.role == "EMPLOYEE" and actor.username != doc.employee_id:
+        return error_response(
+            "Access forbidden: You do not have permission to access another employee's document.",
+            "FORBIDDEN",
+            status_code=403
+        )
+
     file_path, err = DocumentService.get_physical_file_path(doc_id)
     if err:
         return error_response(message=err, error_code="FILE_NOT_FOUND", status_code=404)
 
-    doc = DocumentRepository.get_by_id(doc_id)
     return send_file(
         path_or_file=file_path,
         as_attachment=True,

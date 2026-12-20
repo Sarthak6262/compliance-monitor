@@ -33,7 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuOpen }) => {
     if (path.startsWith('/dashboard')) return 'Dashboard Overview';
     if (path.startsWith('/employees/')) return 'Employee Profile';
     if (path === '/employees') return 'Employee Directory';
-    if (path === '/documents/master') return 'Document Master Registry';
+    if (path === '/documents/master' || path === '/documents/types') return 'Document Types Registry';
     if (path === '/documents') return 'Document Management';
     if (path === '/verification') return 'Document Verification Queue';
     if (path === '/compliance') return 'Compliance Monitoring';

@@ -134,6 +134,25 @@ class DocumentRepository(BaseRepository):
         return stmt.order_by(EmployeeDocument.submission_date.desc()).all()
 
     @staticmethod
+    def get_all_documents(status=None, employee_id=None, document_type_id=None, query=None, active_only=True):
+        stmt = EmployeeDocument.query
+        if active_only:
+            stmt = stmt.filter(EmployeeDocument.is_active.is_(True))
+        if status:
+            stmt = stmt.filter(EmployeeDocument.verification_status == status.upper())
+        if employee_id:
+            stmt = stmt.filter(EmployeeDocument.employee_id == employee_id)
+        if document_type_id:
+            stmt = stmt.filter(EmployeeDocument.document_type_id == int(document_type_id))
+        if query:
+            q_filter = f"%{query.strip()}%"
+            stmt = stmt.filter(
+                (EmployeeDocument.file_name.ilike(q_filter)) |
+                (EmployeeDocument.employee_id.ilike(q_filter))
+            )
+        return stmt.order_by(EmployeeDocument.submission_date.desc()).all()
+
+    @staticmethod
     def get_pending_verification(threshold_days=None):
         stmt = EmployeeDocument.query.filter(
             EmployeeDocument.is_active.is_(True),

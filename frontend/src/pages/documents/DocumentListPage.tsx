@@ -29,9 +29,8 @@ export const DocumentListPage: React.FC = () => {
   const fetchDocuments = async () => {
     try {
       setLoading(true);
-      // Fetch pending and active documents
-      const pending = await verificationService.getPendingDocuments();
-      setDocuments(pending);
+      const docs = await documentService.getAllDocuments();
+      setDocuments(docs);
     } catch (err: any) {
       toast.error(err.message || 'Failed to load documents.');
     } finally {

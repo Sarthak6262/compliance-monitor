@@ -77,3 +77,15 @@ def hr_headers(hr_token):
         "Authorization": f"Bearer {hr_token}",
         "Content-Type": "application/json"
     }
+
+
+@pytest.fixture
+def auth_headers(hr_headers):
+    """Alias for hr_headers."""
+    return hr_headers
+
+
+@pytest.fixture
+def sample_pdf_bytes():
+    """Minimal valid PDF byte sequence."""
+    return b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF"

@@ -121,7 +121,7 @@ frontend/
 
 ### 4. Complete Frontend-to-Backend API Mapping
 
-All frontend service calls route through `/api/*` which Vite proxies to `http://127.0.0.1:5000` without any cross-origin friction.
+All frontend service calls route through `/api/*` which Vite proxies to `http://127.0.0.1:9031` without any cross-origin friction.
 
 | Module | HTTP Method | Endpoint | Frontend Page & Purpose |
 | :--- | :--- | :--- | :--- |
@@ -166,7 +166,7 @@ In the root directory `C:\Users\sarth\week 2 project`:
 ```powershell
 python run.py
 ```
-*Backend will start on `http://127.0.0.1:5000`.*
+*Backend will start on `http://127.0.0.1:9031`.*
 
 #### Step 2: Start the React Frontend
 In a separate terminal inside `frontend`:
@@ -174,7 +174,7 @@ In a separate terminal inside `frontend`:
 cd frontend
 npm run dev
 ```
-*Vite dev server will start on `http://localhost:5173` (or next available port).*
+*Vite dev server will start on `http://localhost:9030` (or next available port).*
 
 #### Step 3: Login Credentials
 - **System Administrator:** `admin` / `AdminPassword123!` (Full Admin Privileges)

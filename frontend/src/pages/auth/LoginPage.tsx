@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck, Lock, User, AlertCircle } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
+import { AuthorWatermark } from '../../components/common/AuthorWatermark';
 import { toast } from 'sonner';
 
 export const LoginPage: React.FC = () => {
@@ -134,6 +135,11 @@ export const LoginPage: React.FC = () => {
         <p className="text-center text-[11px] text-neutral-400 font-medium mt-6">
           Protected by Enterprise Role-Based Access Control & JWT Encryption
         </p>
+
+        {/* Author Credit Watermark */}
+        <div className="mt-4 flex justify-center">
+          <AuthorWatermark />
+        </div>
       </div>
     </div>
   );

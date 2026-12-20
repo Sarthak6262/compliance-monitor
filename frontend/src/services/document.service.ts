@@ -3,7 +3,7 @@ import { ApiResponse } from '../types/api.types';
 import { DocumentType, EmployeeDocument, CreateDocumentTypePayload } from '../types/document.types';
 
 export const documentService = {
-  // Document Master Types
+  // Document Types Registry
   async getDocumentTypes(status?: string, mandatory?: boolean, query?: string): Promise<DocumentType[]> {
     const params = new URLSearchParams();
     if (status) params.append('status', status);
@@ -56,6 +56,24 @@ export const documentService = {
 
     const response = await apiClient.get<ApiResponse<EmployeeDocument[]>>(
       `/employees/${employeeId}/documents?${params.toString()}`
+    );
+    return response.data.data;
+  },
+
+  async getAllDocuments(params?: {
+    status?: string;
+    employee_id?: string;
+    document_type_id?: number;
+    query?: string;
+  }): Promise<EmployeeDocument[]> {
+    const searchParams = new URLSearchParams();
+    if (params?.status) searchParams.append('status', params.status);
+    if (params?.employee_id) searchParams.append('employee_id', params.employee_id);
+    if (params?.document_type_id) searchParams.append('document_type_id', String(params.document_type_id));
+    if (params?.query) searchParams.append('query', params.query);
+
+    const response = await apiClient.get<ApiResponse<EmployeeDocument[]>>(
+      `/documents?${searchParams.toString()}`
     );
     return response.data.data;
   },

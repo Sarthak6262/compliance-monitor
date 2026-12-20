@@ -1,295 +1,365 @@
-# Enterprise Employee Document & Compliance Automation System
-## Stage 1: Backend Development – Technical Specification & Developer Guide
+# Compliance Monitor — Enterprise Employee Document & Compliance Automation System
 
-### 1. Project Overview
-
-The **Enterprise Employee Document & Compliance Automation System** is a production-oriented Python Flask backend designed for human resources and corporate compliance departments. It provides centralized employee profile management, configurable mandatory document requirements, automated document verification workflows, expiration tracking, real-time compliance scoring, deduplicated notification dispatch, executive dashboard analytics, and compliance reporting.
+A full-stack enterprise HR compliance management platform built with **Python (Flask)**, **SQLAlchemy**, **Pandas**, and **React (TypeScript + Tailwind CSS)**. Designed to centralize employee records, enforce mandatory document policies, automate expiry monitoring, score compliance risk in real time, and generate actionable HR reports.
 
 ---
 
-### 2. Technology Stack
+## 1. Project Introduction
 
-- **Language & Runtime:** Python 3.10+ (tested on Python 3.14.3)
-- **Web Framework:** Flask 3.x (Application Factory Pattern with Blueprints)
-- **Database & ORM:** SQLAlchemy 2.x & Flask-SQLAlchemy 3.x (Compatible with SQLite and MySQL)
-- **Database Migrations:** Flask-Migrate 4.x & Alembic
-- **Data Analytics & Reporting:** Pandas 3.x
-- **Authentication:** PyJWT (Stateless Bearer Tokens) & Werkzeug Security (Scrypt/PBKDF2 Password Hashing)
-- **CORS Support:** Flask-CORS
-- **Configuration & Environment:** python-dotenv
-- **Testing Framework:** pytest 9.x (41 automated tests, 100% pass rate)
+In medium and large organizations, HR teams manage thousands of employee compliance documents—identity proofs, tax declarations, educational certificates, employment agreements, and background verifications. Manual spreadsheet tracking creates blind spots around missing submissions, unverified uploads, and lapsed documents.
+
+**Compliance Monitor** solves this by combining a modular Flask REST API backend, standalone Python automation workers, and a modern React + TypeScript HR dashboard into a unified system with role-based access control, automated scoring, and an end-to-end audit trail.
 
 ---
 
-### 3. Project Structure
+## 2. Project Objectives
 
-```text
-enterprise-document-compliance/
-│
-├── app/
-│   ├── __init__.py                 # Application factory & centralized error handlers
-│   ├── config.py                   # Environment-specific configuration classes
-│   ├── extensions.py               # Database, Migration, and CORS extensions
-│   │
-│   ├── routes/
-│   │   ├── auth_routes.py          # /api/auth (Login, Register, Profile)
-│   │   ├── employee_routes.py      # /api/employees (CRUD, Search, Documents)
-│   │   ├── document_routes.py      # /api/document-types & /api/documents
-│   │   ├── verification_routes.py  # /api/documents/.../verify, reject, review
-│   │   ├── compliance_routes.py    # /api/compliance (Summary, Expired, Missing)
-│   │   ├── dashboard_routes.py     # /api/dashboard (Overview, Departments, CSV)
-│   │   └── notification_routes.py  # /api/notifications (Reminders, Mark Read)
-│   │
-│   ├── services/
-│   │   ├── auth_service.py         # JWT tokens & RBAC decorators
-│   │   ├── employee_service.py     # Employee lifecycle & directory initialization
-│   │   ├── document_service.py     # Document master & secure upload processing
-│   │   ├── verification_service.py # Verification workflow state machine
-│   │   ├── compliance_service.py   # Compliance validation engine & scoring
-│   │   ├── notification_service.py # Automated reminder generation & deduplication
-│   │   └── report_service.py       # SQL aggregation & Pandas CSV generation
-│   │
-│   ├── models/
-│   │   ├── user.py                 # Users & password hashing
-│   │   ├── employee.py             # Employee entity
-│   │   ├── document_type.py        # Master document requirements
-│   │   ├── employee_document.py    # Document metadata & versioning
-│   │   ├── verification.py         # Verification audit trail
-│   │   ├── compliance.py           # Employee compliance scores & reasons
-│   │   ├── notification.py         # Notifications & reminders
-│   │   └── audit_log.py            # Comprehensive system audit log
-│   │
-│   ├── repositories/
-│   │   └── database_repository.py  # Query encapsulation & transaction handlers
-│   │
-│   └── utils/
-│       ├── response_handler.py     # Standardized JSON response envelope
-│       ├── validators.py           # RFC regex, date & payload validators
-│       ├── file_handler.py         # Magic-byte check, UUID filenames, path traversal prevention
-│       ├── logger.py               # Multi-file rotating loggers
-│       └── db_seeder.py            # Default document types & initial admin seeding
-│
-├── automation/
-│   ├── expiry_checker.py           # Automated document expiration scanner
-│   ├── compliance_checker.py       # Organization-wide compliance evaluation
-│   ├── reminder_generator.py       # Reminder generation engine
-│   └── report_generator.py         # Executive compliance report & CSV generator
-│
-├── documents/                      # Secure file storage (isolated per employee)
-│   └── reports/                    # Generated automated report outputs
-├── logs/                           # application.log, errors.log, compliance.log
-├── migrations/                     # Alembic database migrations
-├── instance/                       # SQLite development database location
-├── tests/                          # 41 comprehensive pytest test cases
-├── .env.example                    # Environment variable template
-├── .gitignore                      # Git exclusion rules
-├── requirements.txt                # Production and development dependencies
-├── run.py                          # Server launcher and CLI commands
-├── ARCHITECTURE.md                 # Detailed architecture & Mermaid diagrams
-├── postman_collection.json         # Complete Postman API Collection
-└── README.md                       # Master Documentation
+- Centralize employee onboarding profiles and isolate uploaded documents into employee-specific storage folders.
+- Store configurable mandatory/optional document requirements and validity periods in the database.
+- Enforce multi-layer file upload security (extension whitelist, file size cap, magic-byte validation, and path traversal defense).
+- Streamline HR document review through an auditable verification workflow (`SUBMITTED` → `UNDER_REVIEW` → `VERIFIED` / `REJECTED`).
+- Continuously detect missing mandatory documents, expired documents, documents expiring within 30 days, and overdue reviews.
+- Quantify workforce compliance with configurable score thresholds and risk tiers (`Fully Compliant`, `Partially Compliant`, `High Risk`).
+- Deliver real-time executive KPIs, department analytics, deduplicated reminders, and CSV exports.
+
+---
+
+## 3. Main Features
+
+- **Employee Management Module:** Create, update, search, filter (by department/status), paginate, and deactivate employees with automatic disk directory creation (`documents/<employee_id>/`).
+- **Document Types Registry:** Define document policies (`Mandatory`, `Validity Period`, `Applicable To`, `ACTIVE`/`INACTIVE`) stored dynamically in SQL.
+- **Secure Document Upload & Vault:** Upload `PDF`, `JPG`, `JPEG`, and `PNG` files up to 16 MB with binary magic-byte inspection (`%PDF-`, `\xFF\xD8\xFF`, `\x89PNG`), version tracking, and cross-employee download isolation (`403 Forbidden` for unauthorized employee access).
+- **HR Verification Workflow:** Move submissions to `UNDER_REVIEW`, approve (`VERIFIED`), or reject (`REJECTED`) with mandatory rejection reasons and full verification history.
+- **Compliance Validation & Scoring Engine:**
+  - Formula: `Compliance Score = (Verified Mandatory Documents / Total Applicable Mandatory Documents) × 100`
+  - Tiers: **Fully Compliant** (`≥ 90%`), **Partially Compliant** (`70% – 89%`), **High Risk** (`< 70%`).
+- **Expiry Monitoring & Automated Reminders:** Standalone Python automation scripts + unified scheduler (`run-scheduler`) to flag `EXPIRED` documents, generate deduplicated alerts, and optionally dispatch SMTP email notifications.
+- **Executive Dashboard & Pandas CSV Reports:** SQL-aggregated organization KPIs, department-wise breakdowns, interactive Recharts visualizations, and downloadable Pandas CSV datasets with dynamic `Action Required` guidance.
+- **Security, Audit Trail & Logging:** Stateless JWT authentication, role-based decorators (`ADMIN`, `HR`, `EMPLOYEE`), custom domain exceptions, immutable `audit_logs`, and 3-tier rotating log files (`application.log`, `errors.log`, `compliance.log`).
+
+---
+
+## 4. Technology Stack
+
+### Backend & Automation
+- **Language:** Python 3.10+ (tested on Python 3.14)
+- **Web Framework:** Flask 3.x (Application Factory + Modular Blueprints)
+- **ORM & Database:** SQLAlchemy 2.x, Flask-SQLAlchemy, Flask-Migrate (SQLite for local dev, MySQL-compatible)
+- **Data Processing:** Pandas (CSV report exports)
+- **Authentication & Security:** PyJWT (Bearer tokens), Werkzeug password hashing
+- **Testing:** pytest (51 automated unit, integration, and end-to-end scenario tests)
+
+### Frontend
+- **Framework:** React + TypeScript + Vite
+- **Styling:** Tailwind CSS (`Plus Jakarta Sans`, clean enterprise UI)
+- **Routing & HTTP:** React Router DOM, Axios (with JWT request/response interceptors)
+- **Forms & Validation:** React Hook Form, Zod
+- **Charts & UI:** Recharts, Lucide React, Sonner (toast notifications)
+
+---
+
+## 5. Project Architecture
+
+```mermaid
+flowchart TD
+    UI["React + TypeScript SPA (Vite :9030)"] -->|"/api/* (JWT Bearer)"| Routes
+
+    subgraph Backend ["Flask REST API (:9031)"]
+        Routes["Routes Layer (Blueprints)"] --> Services["Services Layer (Business Logic)"]
+        Services --> Repos["Repository Layer (Database Access)"]
+        Repos --> Models["SQLAlchemy Models (7 Tables)"]
+        Services --> Utils["Utils (Validators, Magic-Byte File Handler, Exceptions, Loggers)"]
+    end
+
+    Models --> DB[("SQLite / MySQL Database")]
+    Utils --> Vault["Employee Document Vault (documents/)"]
+    Utils --> Logs["Rotating Logs (application.log, errors.log, compliance.log)"]
+
+    subgraph Automation ["Standalone Automation Workers"]
+        Sched["scheduler.py / run-scheduler"] --> Exp["expiry_checker.py"]
+        Sched --> Comp["compliance_checker.py"]
+        Sched --> Rem["reminder_generator.py"]
+        Sched --> Rep["report_generator.py"]
+    end
+
+    Automation --> Services
 ```
 
 ---
 
-### 4. Getting Started & Installation
+## 6. Folder Structure
 
-#### 4.1 Prerequisites
-- Python 3.10+ (or Python 3.14)
-- Git
+```text
+compliance-monitor/
+│
+├── app/
+│   ├── __init__.py                 # Application factory, blueprints & centralized error handlers
+│   ├── config.py                   # Development, Testing & Production configuration classes
+│   ├── extensions.py               # SQLAlchemy, Migrate & CORS extension instances
+│   │
+│   ├── routes/
+│   │   ├── auth_routes.py          # /api/auth (login, register, me)
+│   │   ├── employee_routes.py      # /api/employees (CRUD, search, employee documents)
+│   │   ├── document_routes.py      # /api/document-types & /api/documents (vault, download)
+│   │   ├── verification_routes.py  # /api/documents/pending, review, verify, reject
+│   │   ├── compliance_routes.py    # /api/compliance (summary, expired, expiring, missing)
+│   │   ├── dashboard_routes.py     # /api/dashboard (overview, departments, report, export-csv)
+│   │   └── notification_routes.py  # /api/notifications (list, mark read, generate reminders)
+│   │
+│   ├── services/
+│   │   ├── auth_service.py         # JWT lifecycle & RBAC decorators
+│   │   ├── employee_service.py     # Employee business rules & folder creation
+│   │   ├── document_service.py     # Document policies & secure upload processing
+│   │   ├── verification_service.py # Transactional verification state machine
+│   │   ├── compliance_service.py   # Compliance scoring & risk evaluation engine
+│   │   ├── notification_service.py # Deduplicated reminder generation
+│   │   ├── email_service.py        # Optional SMTP TLS email notification service
+│   │   └── report_service.py       # SQL aggregations & Pandas CSV report builder
+│   │
+│   ├── models/                     # User, Employee, DocumentType, EmployeeDocument,
+│   │                               # DocumentVerification, ComplianceRecord, Notification, AuditLog
+│   ├── repositories/
+│   │   └── database_repository.py  # Reusable queries & audit helpers
+│   │
+│   └── utils/
+│       ├── validators.py           # Email, ID, date, status & pagination validators
+│       ├── file_handler.py         # Magic-byte validation, UUID naming & traversal checks
+│       ├── exceptions.py           # Custom domain exception classes
+│       ├── response_handler.py     # Uniform JSON success/error/paginated envelopes
+│       ├── logger.py               # Rotating handlers for application/errors/compliance logs
+│       └── db_seeder.py            # Default rules, accounts & demo workforce seeder
+│
+├── automation/
+│   ├── expiry_checker.py           # Marks expired documents & recalculates compliance
+│   ├── compliance_checker.py       # Organization-wide compliance sweep
+│   ├── reminder_generator.py       # Generates missing/expiring/overdue reminders
+│   ├── report_generator.py         # Saves text summary & CSV snapshot reports
+│   └── scheduler.py                # Unified daily compliance cycle runner
+│
+├── frontend/                       # React + TypeScript + Tailwind CSS application
+│   ├── src/
+│   │   ├── components/             # Common UI primitives, layout, Navbar, Sidebar
+│   │   ├── context/                # AuthContext (JWT session & role helpers)
+│   │   ├── pages/                  # Auth, Dashboard, Employees, Documents, Verification,
+│   │   │                           # Compliance, Expiry, Notifications, Reports, Settings
+│   │   ├── services/               # Axios client & modular API service modules
+│   │   ├── types/                  # TypeScript interfaces matching backend responses
+│   │   └── utils/                  # Helper utilities
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.ts              # Vite dev server (:9030) & /api proxy (:9031)
+│
+├── tests/                          # Pytest suite (51 automated tests across 11 files)
+├── documents/                      # Local uploaded document vault (gitignored)
+├── logs/                           # Local log files (gitignored)
+├── migrations/                     # Alembic database migrations
+├── .env.example                    # Backend environment template
+├── .gitignore                      # Excludes secrets, DBs, uploads, logs, venv & node_modules
+├── postman_collection.json         # Importable Postman REST API collection
+├── requirements.txt                # Python dependencies
+└── run.py                          # Flask runner & CLI commands
+```
 
-#### 4.2 Clone and Setup Environment
+---
+
+## 7. Installation Instructions
+
+### Prerequisites
+- **Python** 3.10+
+- **Node.js** 18+ and **npm**
+- **Git**
+
+### Clone the Repository
 ```bash
-# Clone the repository
-git clone <repository_url>
-cd "week 2 project"
+git clone https://github.com/sarthak6262/compliance-monitor.git
+cd compliance-monitor
+```
 
-# Create a virtual environment
+### Backend Installation
+```bash
+# Create virtual environment
 python -m venv .venv
 
 # Activate virtual environment
 # Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 # Linux / macOS:
 source .venv/bin/activate
 
-# Install dependencies
+# Install Python dependencies
 pip install -r requirements.txt
 ```
 
-#### 4.3 Configure Environment Variables
-Copy the environment template:
+### Frontend Installation
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+---
+
+## 8. Environment Configuration
+
+Copy the backend environment template and configure your local values:
+
 ```bash
 cp .env.example .env
 ```
-Edit `.env` if custom database URLs or secret keys are required. By default, it uses SQLite located in `instance/compliance_system.db`.
 
-#### 4.4 Initialize and Seed Database
-Run the initialization CLI command to create all tables and populate the 9 default document types and default administrative accounts:
+Key variables in `.env.example` (never commit `.env` to Git):
+
+```env
+FLASK_APP=run.py
+FLASK_ENV=development
+SECRET_KEY=change-this-in-production-use-a-strong-secret-key-32-chars-min
+JWT_SECRET_KEY=change-this-jwt-secret-in-production-environment-secure
+
+HOST=0.0.0.0
+PORT=9031
+DEBUG=True
+
+DATABASE_URL=sqlite:///instance/compliance_system.db
+UPLOAD_FOLDER=documents
+MAX_CONTENT_LENGTH=16777216
+
+EXPIRY_WARNING_DAYS=30
+VERIFICATION_PENDING_THRESHOLD_DAYS=7
+COMPLIANCE_HIGH_RISK_THRESHOLD=70.0
+COMPLIANCE_FULLY_COMPLIANT_THRESHOLD=90.0
+LOG_LEVEL=INFO
+```
+
+For the frontend, copy `frontend/.env.example` to `frontend/.env` if needed (`VITE_API_BASE_URL=/api`). During local development, Vite proxies `/api/*` directly to `http://127.0.0.1:9031`.
+
+---
+
+## 9. Database Setup
+
+Initialize the database schema, default document types, and default HR/Admin accounts:
+
 ```bash
 python run.py init-db
 ```
 
-Default credentials seeded:
-- **Admin Account:** `admin` / `AdminPassword123!` (Role: `ADMIN`)
-- **HR Account:** `hr_officer` / `HROfficer123!` (Role: `HR`)
+*(Optional)* Populate a realistic sample workforce (6 employees with demo compliance tiers and PDFs):
 
-#### 4.5 Start the Server
+```bash
+python run.py seed-demo
+```
+
+**Default Seeded Login Accounts (Local Development):**
+- **Admin:** `admin` / `AdminPassword123!` (`ADMIN`)
+- **HR Officer:** `hr_officer` / `HROfficer123!` (`HR`)
+
+---
+
+## 10. How to Run the Backend
+
+Make sure the Python virtual environment is activated, then start the Flask server:
+
 ```bash
 python run.py
 ```
-The server starts on `http://127.0.0.1:5000`.
 
----
+The backend API will run on **`http://127.0.0.1:9031`** (`GET /api/health` returns service health).
 
-### 5. API Response Standard
-
-All endpoints return a predictable JSON envelope:
-
-#### Successful Response (`200 OK`, `201 Created`):
-```json
-{
-  "success": true,
-  "message": "Employee created successfully.",
-  "data": {
-    "employee_id": "EMP10045",
-    "employee_name": "Rahul Sharma"
-  }
-}
-```
-
-#### Paginated Response (`200 OK`):
-```json
-{
-  "success": true,
-  "message": "Employees retrieved successfully.",
-  "data": [...],
-  "pagination": {
-    "total": 125,
-    "page": 1,
-    "per_page": 20,
-    "total_pages": 7,
-    "has_next": true,
-    "has_prev": false
-  }
-}
-```
-
-#### Error Response (`400`, `401`, `403`, `404`, `409`, `422`, `500`):
-```json
-{
-  "success": false,
-  "message": "Field 'rejection_reason' is required to reject a document.",
-  "error_code": "REJECTION_REASON_REQUIRED",
-  "details": null
-}
-```
-
----
-
-### 6. API Reference Summary
-
-| Module | Method | Endpoint | Description | Auth Required |
-|---|---|---|---|---|
-| **Auth** | `POST` | `/api/auth/login` | Login and receive JWT access token | No |
-| **Auth** | `POST` | `/api/auth/register` | Register new user account | No |
-| **Auth** | `GET` | `/api/auth/me` | Get authenticated user profile | Bearer Token |
-| **Health** | `GET` | `/api/health` | Service health status | No |
-| **Employees** | `POST` | `/api/employees` | Register new employee & init folder | ADMIN, HR |
-| **Employees** | `GET` | `/api/employees` | List employees (search, filters, pagination) | Bearer Token |
-| **Employees** | `GET` | `/api/employees/<id>` | Full employee details with compliance | Bearer Token |
-| **Employees** | `PUT` | `/api/employees/<id>` | Update employee information | ADMIN, HR |
-| **Employees** | `DELETE` | `/api/employees/<id>` | Deactivate employee | ADMIN |
-| **Employees** | `POST` | `/api/employees/<id>/documents` | Submit document (multipart file upload) | Bearer Token |
-| **Employees** | `GET` | `/api/employees/<id>/documents` | List employee's submitted documents | Bearer Token |
-| **Document Types** | `POST` | `/api/document-types` | Create document type | ADMIN, HR |
-| **Document Types** | `GET` | `/api/document-types` | List document types | Bearer Token |
-| **Document Types** | `GET` | `/api/document-types/<id>` | Get document type by ID | Bearer Token |
-| **Document Types** | `PUT` | `/api/document-types/<id>` | Update document type | ADMIN, HR |
-| **Documents** | `GET` | `/api/documents/<id>` | Document metadata & verification history | Bearer Token |
-| **Documents** | `PUT` | `/api/documents/<id>` | Update document metadata | ADMIN, HR |
-| **Documents** | `GET` | `/api/documents/<id>/download` | Securely download physical file | Bearer Token |
-| **Verification** | `GET` | `/api/documents/pending` | List pending documents | ADMIN, HR |
-| **Verification** | `PUT` | `/api/documents/<id>/review` | Transition to `UNDER_REVIEW` | ADMIN, HR |
-| **Verification** | `PUT` | `/api/documents/<id>/verify` | Approve document (`VERIFIED`) | ADMIN, HR |
-| **Verification** | `PUT` | `/api/documents/<id>/reject` | Reject document with mandatory reason | ADMIN, HR |
-| **Compliance** | `GET` | `/api/compliance/summary` | Organization compliance metrics | Bearer Token |
-| **Compliance** | `GET` | `/api/compliance/employee/<id>` | Individual employee compliance details | Bearer Token |
-| **Compliance** | `GET` | `/api/compliance/expired` | Employees with expired documents | ADMIN, HR |
-| **Compliance** | `GET` | `/api/compliance/expiring` | Documents expiring within 30 days | ADMIN, HR |
-| **Compliance** | `GET` | `/api/compliance/missing` | Employees with missing mandatory docs | ADMIN, HR |
-| **Compliance** | `POST` | `/api/compliance/recalculate` | Trigger system-wide recalculation | ADMIN, HR |
-| **Dashboard** | `GET` | `/api/dashboard/overview` | Executive KPI dashboard summary | ADMIN, HR |
-| **Dashboard** | `GET` | `/api/dashboard/departments` | Department-level compliance aggregates | ADMIN, HR |
-| **Dashboard** | `GET` | `/api/dashboard/report` | Executive compliance report (Text + JSON) | ADMIN, HR |
-| **Dashboard** | `GET` | `/api/dashboard/export-csv` | Download compliance dataset as CSV | ADMIN, HR |
-| **Notifications** | `GET` | `/api/notifications` | List notifications (paginated) | Bearer Token |
-| **Notifications** | `GET` | `/api/notifications/<id>` | Get single notification | Bearer Token |
-| **Notifications** | `PUT` | `/api/notifications/<id>/read` | Mark notification as read | Bearer Token |
-| **Notifications** | `POST` | `/api/notifications/generate-reminders` | Trigger reminder sweep | ADMIN, HR |
-
----
-
-### 7. Background Automation Scripts
-
-The system includes standalone automation scripts that can be invoked via system schedulers (Windows Task Scheduler, Linux cron) or CI/CD pipelines:
-
+### Running Background Automation & Tests
 ```bash
-# 1. Check document expirations and update status to EXPIRED
-python automation/expiry_checker.py
+# Execute all 4 automation steps (expiry check, compliance sweep, reminders, report snapshot)
+python run.py run-scheduler
 
-# 2. Re-evaluate compliance score for all active employees
-python automation/compliance_checker.py
-
-# 3. Generate deduplicated reminders for missing, expired, and expiring documents
-python automation/reminder_generator.py
-
-# 4. Generate and save executive compliance text report and CSV dataset
-python automation/report_generator.py
-```
-
----
-
-### 8. Testing Suite
-
-The application includes 41 comprehensive automated tests covering all modules:
-- Foundation and healthcheck
-- Database models, relations, cascades, and constraints
-- Authentication and token lifecycle
-- Employee CRUD and search
-- Document type management
-- File upload security and binary magic-byte inspection
-- HR document verification state machine
-- Compliance scoring engine and threshold classifications
-- Automated reminder generation and deduplication
-- Executive dashboard and CSV reporting
-
-To execute the test suite:
-```bash
+# Run the complete pytest suite (51 tests)
 pytest -v
 ```
 
-Output:
-```text
-============================= 41 passed in 9.30s ==============================
+---
+
+## 11. How to Run the Frontend
+
+Open a second terminal inside the `frontend/` directory:
+
+```bash
+cd frontend
+npm run dev
+```
+
+The frontend application will run on **`http://localhost:9030`**.
+
+To build production static assets:
+```bash
+npm run build
 ```
 
 ---
 
-### 9. Postman Collection
+## 12. API Documentation
 
-A complete Postman collection is available at `postman_collection.json`.
-1. Import `postman_collection.json` into Postman.
-2. Run the `Login (Admin / HR)` request under `1. Authentication`.
-3. The test script automatically captures the returned JWT token and sets it as the `{{token}}` variable for all subsequent authenticated requests.
+All endpoints return a consistent JSON envelope (`{ "success": true|false, "message": "...", "data": ... }`). A complete Postman collection is included at [`postman_collection.json`](postman_collection.json).
+
+| Module | Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- | :--- |
+| **Auth** | `POST` | `/api/auth/login` | Authenticate user and return JWT | Public |
+| **Auth** | `POST` | `/api/auth/register` | Register a new user account | Public |
+| **Auth** | `GET` | `/api/auth/me` | Retrieve current user details | Authenticated |
+| **Health** | `GET` | `/api/health` | Check API health status | Public |
+| **Employees** | `POST` | `/api/employees` | Create employee & document directory | ADMIN, HR |
+| **Employees** | `GET` | `/api/employees` | Search, filter & paginate employees | Authenticated |
+| **Employees** | `GET` | `/api/employees/<id>` | Get employee details & compliance | Authenticated |
+| **Employees** | `PUT` | `/api/employees/<id>` | Update employee record | ADMIN, HR |
+| **Employees** | `DELETE` | `/api/employees/<id>` | Deactivate employee | ADMIN |
+| **Employees** | `POST` | `/api/employees/<id>/documents` | Upload employee document (`multipart/form-data`) | Authenticated |
+| **Employees** | `GET` | `/api/employees/<id>/documents` | List documents for an employee | Authenticated |
+| **Document Types** | `POST` / `GET` | `/api/document-types` | Create or list document rules | ADMIN, HR / Auth |
+| **Document Types** | `GET` / `PUT` | `/api/document-types/<id>` | Get or update document rule | Auth / ADMIN, HR |
+| **Documents** | `GET` | `/api/documents` | Query global document vault (role-scoped) | Authenticated |
+| **Documents** | `GET` / `PUT` | `/api/documents/<id>` | View details/history or update metadata | Auth / ADMIN, HR |
+| **Documents** | `GET` | `/api/documents/<id>/download` | Download file (owner or HR/Admin only) | Authenticated |
+| **Verification** | `GET` | `/api/documents/pending` | List documents pending verification | ADMIN, HR |
+| **Verification** | `PUT` | `/api/documents/<id>/review` | Mark document `UNDER_REVIEW` | ADMIN, HR |
+| **Verification** | `PUT` | `/api/documents/<id>/verify` | Approve document (`VERIFIED`) | ADMIN, HR |
+| **Verification** | `PUT` | `/api/documents/<id>/reject` | Reject document with reason | ADMIN, HR |
+| **Compliance** | `GET` | `/api/compliance/summary` | Organization compliance summary | Authenticated |
+| **Compliance** | `GET` | `/api/compliance/employee/<id>` | Employee compliance score & breakdown | Authenticated |
+| **Compliance** | `GET` | `/api/compliance/expired` | Employees with expired documents | ADMIN, HR |
+| **Compliance** | `GET` | `/api/compliance/expiring` | Documents expiring within window | ADMIN, HR |
+| **Compliance** | `GET` | `/api/compliance/missing` | Employees missing mandatory documents | ADMIN, HR |
+| **Compliance** | `POST` | `/api/compliance/recalculate` | Recalculate compliance for all employees | ADMIN, HR |
+| **Dashboard** | `GET` | `/api/dashboard/overview` | Overall HR dashboard KPIs | ADMIN, HR |
+| **Dashboard** | `GET` | `/api/dashboard/departments` | Department-wise compliance metrics | ADMIN, HR |
+| **Dashboard** | `GET` | `/api/dashboard/report` | Organization text & JSON report | ADMIN, HR |
+| **Dashboard** | `GET` | `/api/dashboard/export-csv` | Export compliance dataset as CSV | ADMIN, HR |
+| **Notifications** | `GET` | `/api/notifications` | Paginated compliance reminders | Authenticated |
+| **Notifications** | `PUT` | `/api/notifications/<id>/read` | Mark notification as `READ` | Authenticated |
+| **Notifications** | `POST` | `/api/notifications/generate-reminders` | Trigger reminder generation sweep | ADMIN, HR |
 
 ---
 
-### 10. Stage 2 Frontend Integration Readiness
+## 13. Screenshots
 
-The backend has been verified against all Stage 1 completion criteria:
-- All APIs return clean JSON responses with consistent structures.
-- CORS is enabled across `/api/*`.
-- Standard HTTP status codes are strictly followed.
-- File downloads are served securely via binary stream without exposing internal host paths.
-- Pagination metadata includes total, pages, current page, and directional flags.
+> Add UI screenshots in a `docs/screenshots/` folder and update the paths below when capturing your live views:
+
+| View | Preview |
+| :--- | :--- |
+| **Login Portal** | `![Login Page](docs/screenshots/login.png)` |
+| **Executive HR Dashboard** | `![HR Dashboard](docs/screenshots/dashboard.png)` |
+| **Employee Compliance Dossier** | `![Employee Detail](docs/screenshots/employee-detail.png)` |
+| **HR Verification Queue** | `![Verification Queue](docs/screenshots/verification-queue.png)` |
+
+---
+
+## 14. Future Enhancements
+
+- Integration with cloud object storage (AWS S3 / Google Cloud Storage) for scalable multi-instance document storage.
+- Automated OCR metadata extraction from uploaded identity and tax documents.
+- Webhook integrations for Slack / Microsoft Teams HR compliance alerts.
+- Scheduled cron execution via Celery / APScheduler in multi-worker production deployments.
+- Bulk CSV employee onboarding import with validation error reporting.
+
+---
+
+## 15. Author
+
+- **Author:** Sarthak Wakchaure
+- **GitHub:** [https://github.com/sarthak6262](https://github.com/sarthak6262)
+- **Project:** Compliance Monitor

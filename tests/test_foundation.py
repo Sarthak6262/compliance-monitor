@@ -109,3 +109,41 @@ def test_file_handler_security(app):
 
     with pytest.raises(FileValidationError):
         ensure_employee_directory(upload_root, "")
+
+
+def test_custom_domain_exceptions(client, app):
+    """Verify custom enterprise domain exceptions handle error codes and statuses."""
+    from app.utils.exceptions import (
+        EmployeeNotFoundError,
+        DocumentNotFoundError,
+        DuplicateDocumentError,
+        ExpiredDocumentError,
+        UnauthorizedActionError,
+        ComplianceCalculationError
+    )
+
+    err = EmployeeNotFoundError("EMP-999 not found")
+    assert err.status_code == 404
+    assert err.error_code == "EMPLOYEE_NOT_FOUND"
+
+    dup = DuplicateDocumentError("Document already submitted")
+    assert dup.status_code == 409
+    assert dup.error_code == "DUPLICATE_DOCUMENT"
+
+    exp = ExpiredDocumentError("Document has expired")
+    assert exp.status_code == 400
+    assert exp.error_code == "DOCUMENT_EXPIRED"
+
+
+def test_email_service_dispatch(app):
+    """Verify email integration service handles simulated and template email delivery."""
+    from app.services.email_service import EmailService
+    with app.app_context():
+        # Test simulated sending (EMAIL_ENABLED=False in test)
+        success, msg = EmailService.send_email(
+            to_email="test.emp@enterprise.com",
+            subject="Compliance Notice",
+            body_text="Please submit your mandatory documents."
+        )
+        assert success is True
+        assert "Simulated email" in msg or "delivered" in msg

@@ -9,6 +9,7 @@ from app.extensions import db, migrate, cors
 from app.utils.logger import setup_logging
 from app.utils.response_handler import error_response, success_response
 from app.utils.file_handler import FileValidationError
+from app.utils.exceptions import EnterpriseException
 
 
 def create_app(config_name=None):
@@ -115,6 +116,15 @@ def register_error_handlers(app):
     """
     Register uniform JSON error handlers for all HTTP and application exceptions.
     """
+    @app.errorhandler(EnterpriseException)
+    def handle_enterprise_exception(err):
+        app.logger.warning(f"Domain exception [{err.error_code}]: {err.message}")
+        return error_response(
+            message=err.message,
+            error_code=err.error_code,
+            status_code=err.status_code
+        )
+
     @app.errorhandler(FileValidationError)
     def handle_file_validation_error(err):
         app.logger.warning(f"File validation failed: {str(err)}")
