@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ShieldCheck, Lock, User, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Lock, User, AlertCircle, Code2, ExternalLink } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { AuthorWatermark } from '../../components/common/AuthorWatermark';
@@ -53,6 +53,20 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-center items-center px-4 py-12">
       <div className="w-full max-w-md">
+        {/* Top Project Link */}
+        <div className="flex justify-center mb-5">
+          <a
+            href="https://github.com/Sarthak6262/compliance-monitor"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-neutral-100 text-black text-xs font-bold border border-neutral-200/80 shadow-sm transition-colors"
+          >
+            <Code2 className="w-3.5 h-3.5 text-samsung-blue" />
+            <span>GitHub: Sarthak6262/compliance-monitor</span>
+            <ExternalLink className="w-3 h-3 text-neutral-400" />
+          </a>
+        </div>
+
         {/* Brand Header */}
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-3xl bg-black text-white flex items-center justify-center mx-auto mb-4 shadow-samsung">

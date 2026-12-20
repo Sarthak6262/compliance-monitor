@@ -1,5 +1,8 @@
 # Compliance Monitor — Enterprise Employee Document & Compliance Automation System
 
+> **Live Deployment (Embarko):** [https://hr-compliance-monitor.embarko.app](https://hr-compliance-monitor.embarko.app)  
+> **GitHub Repository:** [https://github.com/Sarthak6262/compliance-monitor](https://github.com/Sarthak6262/compliance-monitor)
+
 A full-stack enterprise HR compliance management platform built with **Python (Flask)**, **SQLAlchemy**, **Pandas**, and **React (TypeScript + Tailwind CSS)**. Designed to centralize employee records, enforce mandatory document policies, automate expiry monitoring, score compliance risk in real time, and generate actionable HR reports.
 
 ---

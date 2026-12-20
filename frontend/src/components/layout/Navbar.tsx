@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Bell, LogOut, Shield, User as UserIcon } from 'lucide-react';
+import { Menu, Bell, LogOut, Shield, User as UserIcon, Code2, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { Link, useLocation } from 'react-router-dom';
@@ -63,6 +63,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuOpen }) => {
 
       {/* Right: Quick actions & Profile */}
       <div className="flex items-center gap-3">
+        {/* GitHub Project Link */}
+        <a
+          href="https://github.com/Sarthak6262/compliance-monitor"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View Compliance Monitor on GitHub"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold transition-colors"
+        >
+          <Code2 className="w-3.5 h-3.5 text-samsung-blue" />
+          <span>GitHub Repo</span>
+          <ExternalLink className="w-3 h-3 text-neutral-400" />
+        </a>
+
         {/* Notification Bell */}
         <Link
           to="/notifications"
